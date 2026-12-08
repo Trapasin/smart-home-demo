@@ -258,7 +258,7 @@
       <div class="title-wrap">
         <h1>Архитектура сети Умного дома</h1>
         <p>
-          Локальная подсеть <span class="mono">192.168.4.0/24</span> · 0 открытых портов наружу · Отказоустойчивый Tailscale HA Failover · Локальный Zigbee2MQTT
+          Локальная подсеть <span class="mono">10.10.20.0/24</span> · 0 открытых портов наружу · Отказоустойчивый Tailscale HA Failover · Локальный Zigbee2MQTT
         </p>
       </div>
       <div class="controls">
@@ -300,7 +300,7 @@
 
           <!-- Zone 2 -->
           <rect x="14" y="160" width="832" height="300" rx="12" fill="var(--surface-2)" stroke="var(--border)" />
-          <text x="28" y="182" font-size="12" font-weight="600" fill="var(--muted)">ДОМАШНЯЯ СЕТЬ LAN / Wi-Fi · 192.168.4.0/24</text>
+          <text x="28" y="182" font-size="12" font-weight="600" fill="var(--muted)">ДОМАШНЯЯ СЕТЬ LAN / Wi-Fi · 10.10.20.0/24</text>
 
           <!-- Zone 3 -->
           <rect x="14" y="478" width="526" height="148" rx="12" fill="var(--surface-2)" stroke="var(--border)" />
@@ -332,7 +332,7 @@
             <rect class="node-box" x="42" y="48" width="236" height="74" rx="10" fill="var(--surface)" stroke="var(--primary)" stroke-width="1.6" />
             <text x="56" y="70" font-size="13" font-weight="600" fill="var(--text)">Администратор (iPhone / Mac)</text>
             <text x="56" y="88" font-size="12" fill="var(--muted)">100.64.0.50 · VPN On Demand</text>
-            <text x="56" y="106" font-size="12" fill="var(--primary)">Полный доступ → 192.168.4.0/24</text>
+            <text x="56" y="106" font-size="12" fill="var(--primary)">Полный доступ → 10.10.20.0/24</text>
           </g>
 
           <g class="node-group" data-id="family" data-modes="all family">
@@ -352,14 +352,14 @@
           <g class="node-group" data-id="router" data-modes="all admin failover zigbee">
             <rect class="node-box" x="36" y="196" width="188" height="76" rx="10" fill="var(--surface)" stroke="var(--border)" stroke-width="1.6" />
             <text x="50" y="218" font-size="13" font-weight="600" fill="var(--text)">Keenetic Ultra</text>
-            <text x="50" y="236" font-size="12" fill="var(--muted)">192.168.4.1 (Шлюз / DHCP)</text>
+            <text x="50" y="236" font-size="12" fill="var(--muted)">10.10.20.1 (Шлюз / DHCP)</text>
             <text x="50" y="254" font-size="12" fill="var(--muted)">AdGuard DNS · Private UI</text>
           </g>
 
           <g class="node-group" data-id="ha" data-modes="all admin family zigbee">
             <rect class="node-box" x="250" y="276" width="240" height="104" rx="10" fill="var(--surface)" stroke="var(--primary)" stroke-width="2" />
             <text x="264" y="298" font-size="13" font-weight="700" fill="var(--text)">Raspberry Pi 5 · HAOS</text>
-            <text x="264" y="316" font-size="12" fill="var(--muted)">LAN: 192.168.4.152 (:8123 / :22)</text>
+            <text x="264" y="316" font-size="12" fill="var(--muted)">LAN: 10.10.20.10 (:8123 / :22)</text>
             <text x="264" y="334" font-size="12" fill="var(--primary)">TS: ha-home-primary (100.64.0.10)</text>
             <text x="264" y="352" font-size="12" fill="var(--muted)">HA Core · Zigbee2MQTT · MQTT</text>
             <text x="264" y="368" font-size="12" fill="var(--success)">Основной Subnet Router</text>
@@ -368,7 +368,7 @@
           <g class="node-group" data-id="wb" data-modes="all admin failover">
             <rect class="node-box" x="590" y="276" width="236" height="104" rx="10" fill="var(--surface)" stroke="var(--warning)" stroke-width="1.8" />
             <text x="604" y="298" font-size="13" font-weight="700" fill="var(--text)">Wiren Board 8.5.2</text>
-            <text x="604" y="316" font-size="12" fill="var(--muted)">LAN: 192.168.4.123 (:80 / :22)</text>
+            <text x="604" y="316" font-size="12" fill="var(--muted)">LAN: 10.10.20.20 (:80 / :22)</text>
             <text x="604" y="334" font-size="12" fill="var(--warning)">TS: wb-home-failover (100.64.0.11)</text>
             <text x="604" y="352" font-size="12" fill="var(--muted)">Debian Linux · nftables · SSH Key</text>
             <text x="604" y="368" font-size="12" fill="var(--warning)">Резервный Failover Router</text>
@@ -377,7 +377,7 @@
           <g class="node-group" data-id="dongle" data-modes="all zigbee">
             <rect class="node-box" x="36" y="368" width="188" height="76" rx="10" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.6" />
             <text x="50" y="390" font-size="13" font-weight="600" fill="var(--text)">SONOFF Dongle-M</text>
-            <text x="50" y="408" font-size="12" fill="var(--muted)">tcp://192.168.4.172:6638</text>
+            <text x="50" y="408" font-size="12" fill="var(--muted)">tcp://10.10.20.30:6638</text>
             <text x="50" y="426" font-size="12" fill="var(--muted)">PoE · EFR32 · драйвер ember</text>
           </g>
 
@@ -416,7 +416,7 @@
       <aside class="card inspector">
         <div class="insp-head">
           <h2 id="insp-title">Raspberry Pi 5 · HAOS</h2>
-          <span id="insp-badge" class="badge mono">192.168.4.152</span>
+          <span id="insp-badge" class="badge mono">10.10.20.10</span>
         </div>
         <p id="insp-desc" class="insp-desc"></p>
         <div id="insp-rows" class="insp-rows"></div>
@@ -441,7 +441,7 @@
         badge: 'VPN On Demand',
         desc: 'Устройства администратора. На iPhone настроен автоматический VPN On Demand: дома на своём Wi-Fi VPN выключен, а на сотовой связи и в чужих сетях включается сам.',
         rows: [
-          ['Доступ к LAN', 'Полная подсеть 192.168.4.0/24'],
+          ['Доступ к LAN', 'Полная подсеть 10.10.20.0/24'],
           ['Отказоустойчивость', 'Автоматический failover HA ↔ WB (5–15 сек)'],
           ['Управление', 'HA (:8123), SSH по ключу, Роутер, WB, камеры']
         ]
@@ -468,41 +468,41 @@
       },
       router: {
         title: 'Keenetic Ultra',
-        badge: '192.168.4.1',
+        badge: '10.10.20.1',
         desc: 'Главный маршрутизатор и DHCP-сервер квартиры. Обеспечивает локальную маршрутизацию, Wi-Fi и фильтрацию рекламы через AdGuard DNS.',
         rows: [
-          ['Подсеть', '192.168.4.0/24'],
+          ['Подсеть', '10.10.20.0/24'],
           ['Безопасность', 'Приватный веб-интерфейс, контроль клиентов'],
           ['Приложение', 'Управление через защищённое облако Keenetic']
         ]
       },
       ha: {
         title: 'Raspberry Pi 5 · HAOS',
-        badge: '192.168.4.152',
+        badge: '10.10.20.10',
         desc: 'Центральный сервер Умного дома (8 ГБ ОЗУ, NVMe SSD 128 ГБ, активное охлаждение Argon ONE). Выступает основным Subnet Router сети Tailscale.',
         rows: [
           ['Стек', 'Home Assistant OS · Zigbee2MQTT · Mosquitto'],
-          ['Tailscale роль', 'Основной маршрутизатор 192.168.4.0/24'],
+          ['Tailscale роль', 'Основной маршрутизатор 10.10.20.0/24'],
           ['Безопасность', '2FA (TOTP), автобан IP, SSH строго по ключу'],
           ['Резервирование', 'Зашифрованные бэкапы (SSD + облако) + Git']
         ]
       },
       wb: {
         title: 'Wiren Board 8.5.2',
-        badge: '192.168.4.123',
+        badge: '10.10.20.20',
         desc: 'Промышленный контроллер автоматизации на Debian Linux. Выполняет роль горячего резервного failover-шлюза Tailscale для всей домашней подсети.',
         rows: [
           ['Tailscale роль', 'Резервный Subnet Router (режим nftables)'],
-          ['При отказе RPi 5', 'Автоматически перехватывает 192.168.4.0/24'],
+          ['При отказе RPi 5', 'Автоматически перехватывает 10.10.20.0/24'],
           ['Назначение', 'Проводная автоматика, датчики, MQTT, резерв']
         ]
       },
       dongle: {
         title: 'SONOFF Dongle-M (PoE)',
-        badge: '192.168.4.172',
+        badge: '10.10.20.30',
         desc: 'Выносной сетевой Zigbee-координатор с питанием по PoE на чипе Silicon Labs EFR32. Не привязан к USB-порту сервера и размещается в оптимальной радиоточке.',
         rows: [
-          ['Подключение', 'TCP/IP (tcp://192.168.4.172:6638)'],
+          ['Подключение', 'TCP/IP (tcp://10.10.20.30:6638)'],
           ['Драйвер Z2M', 'ember (актуальный стек Silicon Labs)'],
           ['Питание', 'Power over Ethernet (PoE)']
         ]
@@ -528,7 +528,7 @@
       },
       lan_dev: {
         title: 'Камеры и Wi-Fi / LAN устройства',
-        badge: '192.168.4.0/24',
+        badge: '10.10.20.0/24',
         desc: 'Локальное видеонаблюдение и бытовые устройства в домашней подсети. Снаружи доступны только администратору через зашифрованный Tailscale.',
         rows: [
           ['Видео', 'NVR Dahua + IP-камеры Tapo / подъезд / домофон'],
@@ -549,10 +549,10 @@
     };
 
     const MODE_TEXT = {
-      all: 'Показана вся архитектура: внешний контур Tailscale, локальное ядро 192.168.4.0/24, Zigbee-сеть и исходящие облака. Кликните по любому узлу для подробностей.',
-      admin: 'Сценарий «Админ»: iPhone и Mac автоматически поднимают Tailscale вне дома и видят всю подсеть 192.168.4.0/24. Основной шлюз — RPi 5, горячий резерв — Wiren Board.',
+      all: 'Показана вся архитектура: внешний контур Tailscale, локальное ядро 10.10.20.0/24, Zigbee-сеть и исходящие облака. Кликните по любому узлу для подробностей.',
+      admin: 'Сценарий «Админ»: iPhone и Mac автоматически поднимают Tailscale вне дома и видят всю подсеть 10.10.20.0/24. Основной шлюз — RPi 5, горячий резерв — Wiren Board.',
       family: 'Сценарий «Семья»: членам семьи расшарен только интерфейс Home Assistant (:8123). Роутер, Wiren Board, SSH и камеры для них полностью изолированы.',
-      failover: 'Сценарий «Отказ RPi 5»: если основной сервер завис или перезагружается, Tailscale автоматически переводит маршрут 192.168.4.0/24 через Wiren Board. Администратор сохраняет доступ к сети.',
+      failover: 'Сценарий «Отказ RPi 5»: если основной сервер завис или перезагружается, Tailscale автоматически переводит маршрут 10.10.20.0/24 через Wiren Board. Администратор сохраняет доступ к сети.',
       zigbee: 'Сценарий «Zigbee и локалка»: Home Assistant управляет устройствами квартиры полностью локально через Mosquitto → Zigbee2MQTT → PoE-координатор SONOFF Dongle-M.'
     };
 
