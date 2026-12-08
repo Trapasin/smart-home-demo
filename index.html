@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Архитектура сети Умного дома — Интерактивная мнемосхема</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #121826;
+      --surface-2: #0e1420;
+      --border: #243047;
+      --text: #e6edf7;
+      --muted: #93a4be;
+      --primary: #3b82f6;
+      --primary-fg: #ffffff;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --accent: #06b6d4;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+    html[data-theme="light"] {
+      --bg: #f4f6fa;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #d8e0ec;
+      --text: #0f172a;
+      --muted: #52627a;
+      --primary: #2563eb;
+      --primary-fg: #ffffff;
+      --success: #16a34a;
+      --warning: #d97706;
+      --accent: #0891b2;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .title-wrap h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .title-wrap p {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .btn:hover {
+      border-color: var(--primary);
+    }
+    .btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-fg);
+    }
+    .btn-theme {
+      margin-left: 4px;
+      color: var(--muted);
+    }
+
+    .banner {
+      font-size: 13px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 340px;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .grid { grid-template-columns: 1fr; }
+      body { padding: 12px; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .svg-wrap {
+      padding: 12px;
+      overflow-x: auto;
+    }
+    svg {
+      display: block;
+      width: 100%;
+      min-width: 680px;
+      height: auto;
+      user-select: none;
+    }
+
+    .node-group {
+      cursor: pointer;
+      transition: opacity 0.2s ease;
+    }
+    .node-group:hover .node-box {
+      stroke-width: 2.4;
+    }
+    .edge-path {
+      transition: opacity 0.2s ease, stroke-width 0.2s ease;
+    }
+    .dimmed {
+      opacity: 0.16;
+    }
+    .highlighted-edge {
+      stroke-width: 3 !important;
+      opacity: 1 !important;
+    }
+    @keyframes dashflow {
+      to { stroke-dashoffset: -24; }
+    }
+    .animated-dash {
+      stroke-dasharray: 6 6;
+      animation: dashflow 1.2s linear infinite;
+    }
+
+    .inspector {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .insp-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .insp-head h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .badge {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .insp-desc {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .insp-rows {
+      display: flex;
+      flex-direction: column;
+    }
+    .insp-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 0;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+    }
+    .insp-row .k { color: var(--muted); }
+    .insp-row .v { font-weight: 600; text-align: right; }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      padding-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <header class="header">
+      <div class="title-wrap">
+        <h1>Архитектура сети Умного дома</h1>
+        <p>
+          Локальная подсеть <span class="mono">192.168.4.0/24</span> · 0 открытых портов наружу · Отказоустойчивый Tailscale HA Failover · Локальный Zigbee2MQTT
+        </p>
+      </div>
+      <div class="controls">
+        <button data-mode="all" class="btn mode-btn">Вся сеть</button>
+        <button data-mode="admin" class="btn mode-btn">Доступ: Админ</button>
+        <button data-mode="family" class="btn mode-btn">Доступ: Семья</button>
+        <button data-mode="failover" class="btn mode-btn">Отказ RPi 5 (Failover)</button>
+        <button data-mode="zigbee" class="btn mode-btn">Zigbee и локалка</button>
+        <button id="theme-toggle" class="btn btn-theme" title="Переключить тему">Светлая тема</button>
+      </div>
+    </header>
+
+    <div id="mode-banner" class="banner"></div>
+
+    <div class="grid">
+      <div class="card svg-wrap">
+        <svg viewBox="0 0 860 640" role="img" aria-label="Интерактивная мнемосхема сети умного дома">
+          <defs>
+            <marker id="arrow-primary" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--primary)" />
+            </marker>
+            <marker id="arrow-success" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--success)" />
+            </marker>
+            <marker id="arrow-warning" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--warning)" />
+            </marker>
+            <marker id="arrow-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+            </marker>
+            <marker id="arrow-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--muted)" />
+            </marker>
+          </defs>
+
+          <!-- Zone 1 -->
+          <rect x="14" y="14" width="832" height="128" rx="12" fill="var(--surface-2)" stroke="var(--border)" stroke-dasharray="5 4" />
+          <text x="28" y="34" font-size="12" font-weight="600" fill="var(--muted)">ВНЕШНИЙ КОНТУР · TAILSCALE MESH VPN (0 ОТКРЫТЫХ ПОРТОВ НА РОУТЕРЕ)</text>
+
+          <!-- Zone 2 -->
+          <rect x="14" y="160" width="832" height="300" rx="12" fill="var(--surface-2)" stroke="var(--border)" />
+          <text x="28" y="182" font-size="12" font-weight="600" fill="var(--muted)">ДОМАШНЯЯ СЕТЬ LAN / Wi-Fi · 192.168.4.0/24</text>
+
+          <!-- Zone 3 -->
+          <rect x="14" y="478" width="526" height="148" rx="12" fill="var(--surface-2)" stroke="var(--border)" />
+          <text x="28" y="498" font-size="12" font-weight="600" fill="var(--muted)">УСТРОЙСТВА КВАРТИРЫ (ZIGBEE / Wi-Fi / LAN)</text>
+
+          <rect x="556" y="478" width="290" height="148" rx="12" fill="var(--surface-2)" stroke="var(--border)" stroke-dasharray="5 4" />
+          <text x="570" y="498" font-size="12" font-weight="600" fill="var(--muted)">ИСХОДЯЩИЕ ОБЛАЧНЫЕ СЕРВИСЫ</text>
+
+          <!-- EDGES -->
+          <path data-modes="all admin" class="edge-path animated-dash" d="M 165 122 L 165 215 L 250 282" fill="none" stroke="var(--primary)" stroke-width="2" marker-end="url(#arrow-primary)" />
+          <path data-modes="all admin failover" class="edge-path" d="M 220 122 L 220 148 L 690 148 L 690 278" fill="none" stroke="var(--warning)" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#arrow-warning)" />
+          <path data-modes="all family" class="edge-path" d="M 425 122 L 425 152 L 330 278" fill="none" stroke="var(--success)" stroke-width="2" marker-end="url(#arrow-success)" />
+
+          <path data-modes="all admin failover zigbee" class="edge-path" d="M 190 236 L 250 296" fill="none" stroke="var(--muted)" stroke-width="1.8" />
+          <path data-modes="all admin failover" class="edge-path" d="M 224 220 L 560 220 L 630 278" fill="none" stroke="var(--muted)" stroke-width="1.8" />
+          <path data-modes="all zigbee" class="edge-path" d="M 122 254 L 122 368" fill="none" stroke="var(--muted)" stroke-width="1.6" />
+
+          <path data-modes="all zigbee" class="edge-path" d="M 250 342 L 224 396" fill="none" stroke="var(--accent)" stroke-width="2.2" marker-end="url(#arrow-accent)" />
+          <path data-modes="all zigbee" class="edge-path" d="M 455 380 L 455 404" fill="none" stroke="var(--muted)" stroke-width="1.6" />
+          <path data-modes="all admin failover" class="edge-path" d="M 490 326 L 590 326" fill="none" stroke="var(--muted)" stroke-width="1.8" stroke-dasharray="4 3" />
+
+          <path data-modes="all zigbee" class="edge-path" d="M 122 444 L 122 512" fill="none" stroke="var(--accent)" stroke-width="2.2" marker-end="url(#arrow-accent)" />
+          <path data-modes="all admin failover" class="edge-path" d="M 155 254 L 285 512" fill="none" stroke="var(--muted)" stroke-width="1.4" stroke-dasharray="3 3" />
+          <path data-modes="failover" class="edge-path" d="M 650 380 L 650 452 L 430 452 L 430 512" fill="none" stroke="var(--warning)" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arrow-warning)" />
+          <path data-modes="all" class="edge-path" d="M 490 356 L 560 452 L 690 512" fill="none" stroke="var(--muted)" stroke-width="1.6" stroke-dasharray="4 4" marker-end="url(#arrow-muted)" />
+
+          <!-- NODES -->
+          <g class="node-group" data-id="admin" data-modes="all admin failover">
+            <rect class="node-box" x="42" y="48" width="236" height="74" rx="10" fill="var(--surface)" stroke="var(--primary)" stroke-width="1.6" />
+            <text x="56" y="70" font-size="13" font-weight="600" fill="var(--text)">Администратор (iPhone / Mac)</text>
+            <text x="56" y="88" font-size="12" fill="var(--muted)">100.64.0.50 · VPN On Demand</text>
+            <text x="56" y="106" font-size="12" fill="var(--primary)">Полный доступ → 192.168.4.0/24</text>
+          </g>
+
+          <g class="node-group" data-id="family" data-modes="all family">
+            <rect class="node-box" x="316" y="48" width="238" height="74" rx="10" fill="var(--surface)" stroke="var(--success)" stroke-width="1.6" />
+            <text x="330" y="70" font-size="13" font-weight="600" fill="var(--text)">Семья (Tailscale Share)</text>
+            <text x="330" y="88" font-size="12" fill="var(--muted)">Личные аккаунты · On Demand</text>
+            <text x="330" y="106" font-size="12" fill="var(--success)">Только интерфейс HA (:8123)</text>
+          </g>
+
+          <g class="node-group" data-id="perimeter" data-modes="all admin family failover">
+            <rect class="node-box" x="590" y="48" width="236" height="74" rx="10" fill="var(--surface)" stroke="var(--border)" stroke-width="1.4" />
+            <text x="604" y="70" font-size="13" font-weight="600" fill="var(--text)">Внешний периметр</text>
+            <text x="604" y="88" font-size="12" fill="var(--muted)">Публичный HTTP / Telnet / VPN: OFF</text>
+            <text x="604" y="106" font-size="12" fill="var(--success)">0 открытых портов наружу</text>
+          </g>
+
+          <g class="node-group" data-id="router" data-modes="all admin failover zigbee">
+            <rect class="node-box" x="36" y="196" width="188" height="76" rx="10" fill="var(--surface)" stroke="var(--border)" stroke-width="1.6" />
+            <text x="50" y="218" font-size="13" font-weight="600" fill="var(--text)">Keenetic Ultra</text>
+            <text x="50" y="236" font-size="12" fill="var(--muted)">192.168.4.1 (Шлюз / DHCP)</text>
+            <text x="50" y="254" font-size="12" fill="var(--muted)">AdGuard DNS · Private UI</text>
+          </g>
+
+          <g class="node-group" data-id="ha" data-modes="all admin family zigbee">
+            <rect class="node-box" x="250" y="276" width="240" height="104" rx="10" fill="var(--surface)" stroke="var(--primary)" stroke-width="2" />
+            <text x="264" y="298" font-size="13" font-weight="700" fill="var(--text)">Raspberry Pi 5 · HAOS</text>
+            <text x="264" y="316" font-size="12" fill="var(--muted)">LAN: 192.168.4.152 (:8123 / :22)</text>
+            <text x="264" y="334" font-size="12" fill="var(--primary)">TS: ha-home-primary (100.64.0.10)</text>
+            <text x="264" y="352" font-size="12" fill="var(--muted)">HA Core · Zigbee2MQTT · MQTT</text>
+            <text x="264" y="368" font-size="12" fill="var(--success)">Основной Subnet Router</text>
+          </g>
+
+          <g class="node-group" data-id="wb" data-modes="all admin failover">
+            <rect class="node-box" x="590" y="276" width="236" height="104" rx="10" fill="var(--surface)" stroke="var(--warning)" stroke-width="1.8" />
+            <text x="604" y="298" font-size="13" font-weight="700" fill="var(--text)">Wiren Board 8.5.2</text>
+            <text x="604" y="316" font-size="12" fill="var(--muted)">LAN: 192.168.4.123 (:80 / :22)</text>
+            <text x="604" y="334" font-size="12" fill="var(--warning)">TS: wb-home-failover (100.64.0.11)</text>
+            <text x="604" y="352" font-size="12" fill="var(--muted)">Debian Linux · nftables · SSH Key</text>
+            <text x="604" y="368" font-size="12" fill="var(--warning)">Резервный Failover Router</text>
+          </g>
+
+          <g class="node-group" data-id="dongle" data-modes="all zigbee">
+            <rect class="node-box" x="36" y="368" width="188" height="76" rx="10" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.6" />
+            <text x="50" y="390" font-size="13" font-weight="600" fill="var(--text)">SONOFF Dongle-M</text>
+            <text x="50" y="408" font-size="12" fill="var(--muted)">tcp://192.168.4.172:6638</text>
+            <text x="50" y="426" font-size="12" fill="var(--muted)">PoE · EFR32 · драйвер ember</text>
+          </g>
+
+          <g class="node-group" data-id="ups" data-modes="all zigbee">
+            <rect class="node-box" x="360" y="404" width="190" height="44" rx="8" fill="var(--surface)" stroke="var(--border)" stroke-width="1.4" />
+            <text x="374" y="423" font-size="12" font-weight="600" fill="var(--text)">ИБП TrippLite SMX1500</text>
+            <text x="374" y="439" font-size="12" fill="var(--muted)">USB → мониторинг NUT (:3493)</text>
+          </g>
+
+          <g class="node-group" data-id="zigbee_dev" data-modes="all zigbee">
+            <rect class="node-box" x="36" y="512" width="224" height="96" rx="10" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.4" />
+            <text x="50" y="534" font-size="13" font-weight="600" fill="var(--text)">Zigbee-сеть (локально)</text>
+            <text x="50" y="552" font-size="12" fill="var(--muted)">Электрошторы · Свет · Реле</text>
+            <text x="50" y="570" font-size="12" fill="var(--muted)">Термоголовки · Кнопки · Сцены</text>
+            <text x="50" y="588" font-size="12" fill="var(--muted)">Умные розетки · Датчики</text>
+          </g>
+
+          <g class="node-group" data-id="lan_dev" data-modes="all admin failover">
+            <rect class="node-box" x="284" y="512" width="236" height="96" rx="10" fill="var(--surface)" stroke="var(--border)" stroke-width="1.4" />
+            <text x="298" y="534" font-size="13" font-weight="600" fill="var(--text)">Камеры и Wi-Fi / LAN</text>
+            <text x="298" y="552" font-size="12" fill="var(--muted)">NVR Dahua + IP-камеры (RTSP)</text>
+            <text x="298" y="570" font-size="12" fill="var(--muted)">Домофон · Подъездная камера</text>
+            <text x="298" y="588" font-size="12" fill="var(--muted)">Тёплые полы · Климат · Пылесос</text>
+          </g>
+
+          <g class="node-group" data-id="clouds" data-modes="all">
+            <rect class="node-box" x="576" y="512" width="250" height="96" rx="10" fill="var(--surface)" stroke="var(--border)" stroke-width="1.4" />
+            <text x="590" y="534" font-size="13" font-weight="600" fill="var(--text)">Внешние интеграции</text>
+            <text x="590" y="552" font-size="12" fill="var(--muted)">Голосовой ассистент (Алиса)</text>
+            <text x="590" y="570" font-size="12" fill="var(--muted)">Telegram-бот (алерты и фото)</text>
+            <text x="590" y="588" font-size="12" fill="var(--muted)">Погода · Облачные бэкапы</text>
+          </g>
+        </svg>
+      </div>
+
+      <aside class="card inspector">
+        <div class="insp-head">
+          <h2 id="insp-title">Raspberry Pi 5 · HAOS</h2>
+          <span id="insp-badge" class="badge mono">192.168.4.152</span>
+        </div>
+        <p id="insp-desc" class="insp-desc"></p>
+        <div id="insp-rows" class="insp-rows"></div>
+        <div class="legend">
+          <span class="legend-item"><span class="dot" style="background:var(--primary)"></span>Основной маршрут</span>
+          <span class="legend-item"><span class="dot" style="background:var(--warning)"></span>Failover (резерв)</span>
+          <span class="legend-item"><span class="dot" style="background:var(--success)"></span>Доступ семьи</span>
+          <span class="legend-item"><span class="dot" style="background:var(--accent)"></span>Zigbee / PoE</span>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="footer">
+      Демонстрационная инженерная схема · Home Assistant + Wiren Board + Tailscale HA Subnet Router · Работает автономно без внешних зависимостей
+    </footer>
+  </div>
+
+  <script>
+    const NODES = {
+      admin: {
+        title: 'Администратор (iPhone / Mac)',
+        badge: 'VPN On Demand',
+        desc: 'Устройства администратора. На iPhone настроен автоматический VPN On Demand: дома на своём Wi-Fi VPN выключен, а на сотовой связи и в чужих сетях включается сам.',
+        rows: [
+          ['Доступ к LAN', 'Полная подсеть 192.168.4.0/24'],
+          ['Отказоустойчивость', 'Автоматический failover HA ↔ WB (5–15 сек)'],
+          ['Управление', 'HA (:8123), SSH по ключу, Роутер, WB, камеры']
+        ]
+      },
+      family: {
+        title: 'Семья (Tailscale Share)',
+        badge: 'Изолированный Share',
+        desc: 'Члены семьи подключены через отдельные аккаунты Tailscale с функцией Share только на один узел — сервер Home Assistant.',
+        rows: [
+          ['Доступный сервис', 'Только мобильное приложение HA (:8123)'],
+          ['Доступ к LAN', 'Запрещён (роутер, WB и камеры скрыты)'],
+          ['Удобство', 'VPN On Demand работает полностью автоматически']
+        ]
+      },
+      perimeter: {
+        title: 'Внешний периметр',
+        badge: '0 открытых портов',
+        desc: 'Zero-trust подход: все входящие порты и публичные админки на роутере закрыты. Единственный вход извне — зашифрованный WireGuard-туннель Tailscale.',
+        rows: [
+          ['Веб-админка роутера', 'Только внутри LAN (private)'],
+          ['Пробросы портов', 'Отсутствуют (0 открытых портов)'],
+          ['Устаревшие VPN', 'PPTP / L2TP / IKEv1 / Telnet отключены']
+        ]
+      },
+      router: {
+        title: 'Keenetic Ultra',
+        badge: '192.168.4.1',
+        desc: 'Главный маршрутизатор и DHCP-сервер квартиры. Обеспечивает локальную маршрутизацию, Wi-Fi и фильтрацию рекламы через AdGuard DNS.',
+        rows: [
+          ['Подсеть', '192.168.4.0/24'],
+          ['Безопасность', 'Приватный веб-интерфейс, контроль клиентов'],
+          ['Приложение', 'Управление через защищённое облако Keenetic']
+        ]
+      },
+      ha: {
+        title: 'Raspberry Pi 5 · HAOS',
+        badge: '192.168.4.152',
+        desc: 'Центральный сервер Умного дома (8 ГБ ОЗУ, NVMe SSD 128 ГБ, активное охлаждение Argon ONE). Выступает основным Subnet Router сети Tailscale.',
+        rows: [
+          ['Стек', 'Home Assistant OS · Zigbee2MQTT · Mosquitto'],
+          ['Tailscale роль', 'Основной маршрутизатор 192.168.4.0/24'],
+          ['Безопасность', '2FA (TOTP), автобан IP, SSH строго по ключу'],
+          ['Резервирование', 'Зашифрованные бэкапы (SSD + облако) + Git']
+        ]
+      },
+      wb: {
+        title: 'Wiren Board 8.5.2',
+        badge: '192.168.4.123',
+        desc: 'Промышленный контроллер автоматизации на Debian Linux. Выполняет роль горячего резервного failover-шлюза Tailscale для всей домашней подсети.',
+        rows: [
+          ['Tailscale роль', 'Резервный Subnet Router (режим nftables)'],
+          ['При отказе RPi 5', 'Автоматически перехватывает 192.168.4.0/24'],
+          ['Назначение', 'Проводная автоматика, датчики, MQTT, резерв']
+        ]
+      },
+      dongle: {
+        title: 'SONOFF Dongle-M (PoE)',
+        badge: '192.168.4.172',
+        desc: 'Выносной сетевой Zigbee-координатор с питанием по PoE на чипе Silicon Labs EFR32. Не привязан к USB-порту сервера и размещается в оптимальной радиоточке.',
+        rows: [
+          ['Подключение', 'TCP/IP (tcp://192.168.4.172:6638)'],
+          ['Драйвер Z2M', 'ember (актуальный стек Silicon Labs)'],
+          ['Питание', 'Power over Ethernet (PoE)']
+        ]
+      },
+      ups: {
+        title: 'ИБП TrippLite SMX1500LCD',
+        badge: 'USB → NUT',
+        desc: 'Источник бесперебойного питания серверного узла. Подключён по USB к Raspberry Pi 5 для мониторинга сети и мягкого выключения при длительном блэкауте.',
+        rows: [
+          ['Мониторинг', 'Network UPS Tools (NUT, порт 3493)'],
+          ['Автоматизация', 'Уведомления о пропадании 220 В в Telegram']
+        ]
+      },
+      zigbee_dev: {
+        title: 'Zigbee-устройства (локально)',
+        badge: 'Без облаков',
+        desc: 'Весь парк беспроводных устройств квартиры работает полностью локально через Mosquitto MQTT и Zigbee2MQTT — управление не зависит от интернета.',
+        rows: [
+          ['Климат и шторы', 'Термоголовки, электрошторы, сценарии защиты'],
+          ['Свет и питание', 'Лампы, реле, умные розетки, сценарные кнопки'],
+          ['Отклик', 'Мгновенное локальное срабатывание']
+        ]
+      },
+      lan_dev: {
+        title: 'Камеры и Wi-Fi / LAN устройства',
+        badge: '192.168.4.0/24',
+        desc: 'Локальное видеонаблюдение и бытовые устройства в домашней подсети. Снаружи доступны только администратору через зашифрованный Tailscale.',
+        rows: [
+          ['Видео', 'NVR Dahua + IP-камеры Tapo / подъезд / домофон'],
+          ['Климат и быт', 'Тёплые полы, очистители воздуха, робот-пылесос'],
+          ['Изоляция', 'Не светятся в интернет, нет пробросов RTSP']
+        ]
+      },
+      clouds: {
+        title: 'Внешние облака (только исходящие)',
+        badge: 'HTTPS / WSS',
+        desc: 'Сервер сам устанавливает исходящие защищённые соединения с внешними сервисами — входящие порты на роутере остаются полностью закрытыми.',
+        rows: [
+          ['Голосовое управление', 'Интеграция с Яндекс Алисой'],
+          ['Оповещения', 'Telegram-бот для алертов и отчётов'],
+          ['Сервисы', 'Прогноз погоды и облачные резервные копии']
+        ]
+      }
+    };
+
+    const MODE_TEXT = {
+      all: 'Показана вся архитектура: внешний контур Tailscale, локальное ядро 192.168.4.0/24, Zigbee-сеть и исходящие облака. Кликните по любому узлу для подробностей.',
+      admin: 'Сценарий «Админ»: iPhone и Mac автоматически поднимают Tailscale вне дома и видят всю подсеть 192.168.4.0/24. Основной шлюз — RPi 5, горячий резерв — Wiren Board.',
+      family: 'Сценарий «Семья»: членам семьи расшарен только интерфейс Home Assistant (:8123). Роутер, Wiren Board, SSH и камеры для них полностью изолированы.',
+      failover: 'Сценарий «Отказ RPi 5»: если основной сервер завис или перезагружается, Tailscale автоматически переводит маршрут 192.168.4.0/24 через Wiren Board. Администратор сохраняет доступ к сети.',
+      zigbee: 'Сценарий «Zigbee и локалка»: Home Assistant управляет устройствами квартиры полностью локально через Mosquitto → Zigbee2MQTT → PoE-координатор SONOFF Dongle-M.'
+    };
+
+    function selectNode(id) {
+      const data = NODES[id];
+      if (!data) return;
+      document.getElementById('insp-title').textContent = data.title;
+      document.getElementById('insp-badge').textContent = data.badge;
+      document.getElementById('insp-desc').textContent = data.desc;
+      document.getElementById('insp-rows').innerHTML = data.rows.map(([k, v]) =>
+        `<div class="insp-row"><span class="k">${k}</span><span class="v">${v}</span></div>`
+      ).join('');
+    }
+
+    function setMode(mode) {
+      document.getElementById('mode-banner').textContent = MODE_TEXT[mode];
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.mode === mode);
+      });
+      document.querySelectorAll('.node-group').forEach(el => {
+        const modes = (el.dataset.modes || '').split(' ');
+        el.classList.toggle('dimmed', !modes.includes(mode));
+      });
+      document.querySelectorAll('.edge-path').forEach(el => {
+        const modes = (el.dataset.modes || '').split(' ');
+        const match = modes.includes(mode);
+        el.classList.toggle('dimmed', !match);
+        el.classList.toggle('highlighted-edge', match && mode !== 'all');
+      });
+    }
+
+    document.querySelectorAll('.node-group').forEach(el => {
+      el.addEventListener('click', () => selectNode(el.dataset.id));
+    });
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => setMode(btn.dataset.mode));
+    });
+
+    const themeBtn = document.getElementById('theme-toggle');
+    themeBtn.addEventListener('click', () => {
+      const root = document.documentElement;
+      const isDark = root.getAttribute('data-theme') === 'dark';
+      root.setAttribute('data-theme', isDark ? 'light' : 'dark');
+      themeBtn.textContent = isDark ? 'Тёмная тема' : 'Светлая тема';
+    });
+
+    selectNode('ha');
+    setMode('all');
+  </script>
+</body>
+</html>
